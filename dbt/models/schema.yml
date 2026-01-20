@@ -1,0 +1,130 @@
+version: 2
+
+sources:
+  - name: raw_data
+    description: Raw data sources
+    database: main
+    schema: raw
+    tables:
+      - name: customers
+        description: Raw customer data
+        columns:
+          - name: customer_id
+            description: Unique customer identifier
+            tests:
+              - unique
+              - not_null
+          - name: email
+            description: Customer email address
+            tests:
+              - unique
+              - not_null
+
+      - name: orders
+        description: Raw order transactions
+        columns:
+          - name: order_id
+            description: Unique order identifier
+            tests:
+              - unique
+              - not_null
+          - name: customer_id
+            description: Reference to customer
+            tests:
+              - not_null
+
+      - name: products
+        description: Product catalog
+        columns:
+          - name: product_id
+            description: Unique product identifier
+            tests:
+              - unique
+              - not_null
+
+models:
+  - name: stg_customers
+    description: Staging layer for customer data
+    columns:
+      - name: customer_key
+        description: Surrogate key for customer
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Natural key for customer
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: Customer email
+        tests:
+          - not_null
+
+  - name: stg_orders
+    description: Staging layer for order data
+    columns:
+      - name: order_key
+        description: Surrogate key for order
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Natural key for order
+        tests:
+          - unique
+          - not_null
+      - name: total_amount
+        description: Total order amount
+        tests:
+          - not_null
+
+  - name: dim_customers
+    description: Customer dimension table
+    columns:
+      - name: customer_key
+        description: Surrogate key
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: Natural key
+        tests:
+          - unique
+          - not_null
+      - name: customer_tier
+        description: Customer tier classification
+        tests:
+          - accepted_values:
+              values: ['Platinum', 'Gold', 'Silver', 'Bronze']
+
+  - name: fact_orders
+    description: Order fact table
+    columns:
+      - name: order_key
+        description: Surrogate key
+        tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: Natural key
+        tests:
+          - unique
+          - not_null
+      - name: total_amount
+        description: Order total
+        tests:
+          - not_null
+
+  - name: daily_sales_summary
+    description: Daily aggregated sales metrics
+    columns:
+      - name: date
+        description: Sales date
+        tests:
+          - unique
+          - not_null
+      - name: total_revenue
+        description: Total daily revenue
+        tests:
+          - not_null

@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  dataops:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: dataops-dev
+    volumes:
+      - .:/workspace
+      - /var/run/docker.sock:/var/run/docker.sock
+    working_dir: /workspace
+    environment:
+      - PYTHONUNBUFFERED=1
+      - PG_HOST=postgres
+      - PG_PORT=5432
+      - PG_USER=postgres
+      - PG_PASSWORD=postgres
+      - PG_DATABASE=dataops
+      - AWS_REGION=us-east-1
+    ports:
+      - "8000:8000"
+      - "8080:8080"
+    depends_on:
+      - postgres
+    command: sleep infinity
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: dataops-postgres
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=dataops
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  adminer:
+    image: adminer:latest
+    container_name: dataops-adminer
+    ports:
+      - "8081:8080"
+    depends_on:
+      - postgres
+    environment:
+      - ADMINER_DEFAULT_SERVER=postgres
+
+volumes:
+  postgres_data:

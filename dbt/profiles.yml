@@ -1,0 +1,33 @@
+dataops_profile:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/analytics.duckdb
+      extensions:
+        - httpfs
+        - parquet
+      threads: 4
+      keepalives_idle: 0
+    prod:
+      type: postgres
+      host: localhost
+      user: postgres
+      password: password
+      port: 5432
+      dbname: dataops
+      schema: analytics
+      threads: 4
+      keepalives_idle: 0
+    aws:
+      type: duckdb
+      path: ../data/analytics.duckdb
+      extensions:
+        - httpfs
+        - parquet
+      threads: 8
+      keepalives_idle: 0
+      settings:
+        s3_region: us-east-1
+        s3_access_key_id: "{{ env_var('AWS_ACCESS_KEY_ID') }}"
+        s3_secret_access_key: "{{ env_var('AWS_SECRET_ACCESS_KEY') }}"
